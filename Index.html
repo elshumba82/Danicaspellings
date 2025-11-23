@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Danica's Spelling Practice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f6f8ff, #ffeef7);
+    }
+
+    .app {
+      width: 95%;
+      max-width: 900px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 20px 20px 24px;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 28px 32px 32px;
+      }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 800px) {
+      .layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      flex: 1;
+      background: #f9f9ff;
+      border-radius: 14px;
+      padding: 14px 14px 16px;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin: 0 0 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border-radius: 10px;
+      border: 1px solid #cbd2ff;
+      padding: 10px;
+      resize: vertical;
+      font-size: 0.95rem;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #7c8cff;
+      box-shadow: 0 0 0 2px rgba(124, 140, 255, 0.25);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: #ff8bb7;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(255, 139, 183, 0.35);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #555;
+      border: 1px solid #d0d4ff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #777;
+      padding-inline: 6px;
+      box-shadow: none;
+    }
+
+    .tiny {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 6px;
+    }
+
+    .practice-panel {
+      flex: 1.1;
+      background: #fdf7ff;
+      border-radius: 14px;
+      padding: 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #555;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #e0c8ff;
+    }
+
+    .word-box {
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px dashed #d5bdfc;
+    }
+
+    .word-label {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .word-display {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: lowercase;
+    }
+
+    .word-display.hidden {
+      filter: blur(6px);
+      color: #bbb;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input-row {
+      margin-top: 10px;
+    }
+
+    .input-row label {
+      margin-bottom: 6px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd2ff;
+      font-size: 1rem;
+    }
+
+    .feedback {
+      min-height: 20px;
+      margin-top: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .feedback.ok {
+      color: #1a9c4b;
+    }
+
+    .feedback.err {
+      color: #d3224a;
+    }
+
+    .score-row {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: #444;
+    }
+
+    .score-row span {
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #888;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff8d8;
+      font-size: 0.75rem;
+      color: #8b6a00;
+      border: 1px solid #ffe29d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Danica's Spelling Practice</h1>
+    <p class="subtitle">Type this week&rsquo;s spellings, then practise them one by one. 🌟</p>
+
+    <div class="layout">
+      <!-- PARENT / SETUP PANEL -->
+      <section class="panel" aria-label="Parent setup">
+        <h2>1. Grown-up: add this week&rsquo;s spellings</h2>
+        <label for="wordList">One word per line:</label>
+        <textarea id="wordList" placeholder="Example:
+said
+like
+come
+here
+there"></textarea>
+
+        <div class="btn-row">
+          <button class="btn-secondary" type="button" id="sampleBtn">Use sample words</button>
+          <button class="btn-primary" type="button" id="startBtn">Start practice</button>
+        </div>
+        <p class="tiny">
+          Tip: Copy the words from Danica&rsquo;s school list each week. One word per line.
+        </p>
+      </section>
+
+      <!-- PRACTICE PANEL -->
+      <section class="practice-panel" aria-label="Spelling practice">
+        <h2>2. Danica: practise your words ✏️</h2>
+
+        <div class="status-row">
+          <div class="status-pill">
+            <span id="wordCounter">No words loaded yet</span>
+          </div>
+          <div class="status-pill">
+            Score: <span id="scoreDisplay">0</span> ✅
+          </div>
+        </div>
+
+        <div class="word-box">
+          <div class="word-label">Current word</div>
+          <div id="wordDisplay" class="word-display hidden">---</div>
+
+          <div class="controls-row">
+            <button type="button" class="btn-secondary" id="playWordBtn">
+              ▶️ Play word
+            </button>
+            <button type="button" class="btn-ghost" id="toggleHideBtn">
+              👁️ Show word
+            </button>
+            <span class="badge" id="ttsBadge">Uses device voice (if available)</span>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <label for="answerInput">How do you spell it?</label>
+          <input
+            id="answerInput"
+            class="answer-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Type the word here"
+          />
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn-primary" id="checkBtn">Check ✅</button>
+            <button type="button" class="btn-secondary" id="nextBtn">Next word ➜</button>
+            <button type="button" class="btn-ghost" id="repeatBtn">🔁 Hear again</button>
+          </div>
+          <div id="feedback" class="feedback"></div>
+          <div class="score-row">
+            Correct so far: <span id="correctCount">0</span> /
+            <span id="totalCount">0</span> |
+            Stars earned: <span id="starCount">0</span> ⭐
+          </div>
+        </div>
+
+        <p class="footer-note">
+          Parent tip: Leave the word hidden for a test feeling, or tap &ldquo;Show word&rdquo; while she&rsquo;s learning.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    let words = [];
+    let currentIndex = -1;
+    let score = 0;
+    let correctAnswers = 0;
+    let totalAnswers = 0;
+    let stars = 0;
+    let wordHidden = true;
+    let lastSpokenWord = "";
+
+    // --- DOM ELEMENTS ---
+    const wordListEl = document.getElementById("wordList");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const startBtn = document.getElementById("startBtn");
+
+    const wordCounterEl = document.getElementById("wordCounter");
+    const scoreDisplayEl = document.getElementById("scoreDisplay");
+    const wordDisplayEl = document.getElementById("wordDisplay");
+
+    const playWordBtn = document.getElementById("playWordBtn");
+    const toggleHideBtn = document.getElementById("toggleHideBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+
+    const answerInputEl = document.getElementById("answerInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackEl = document.getElementById("feedback");
+
+    const correctCountEl = document.getElementById("correctCount");
+    const totalCountEl = document.getElementById("totalCount");
+    const starCountEl = document.getElementById("starCount");
+    const ttsBadgeEl = document.getElementById("ttsBadge");
+
+    // --- HELPERS ---
+
+    function normaliseWord(str) {
+      return str.trim().toLowerCase();
+    }
+
+    function loadWordsFromTextarea() {
+      const lines = wordListEl.value
+        .split(/\r?\n/)
+        .map((l) => normaliseWord(l))
+        .filter((l) => l.length > 0);
+
+      words = lines;
+    }
+
+    function updateStatusText() {
+      if (!words.length) {
+        wordCounterEl.textContent = "No words loaded yet";
+      } else if (currentIndex >= 0) {
+        wordCounterEl.textContent = `Word ${currentIndex + 1} of ${words.length}`;
+      } else {
+        wordCounterEl.textContent = `${words.length} words ready`;
+      }
+
+      scoreDisplayEl.textContent = score.toString();
+      correctCountEl.textContent = correctAnswers.toString();
+      totalCountEl.textContent = totalAnswers.toString();
+      starCountEl.textContent = stars.toString();
+    }
+
+    function setWordHidden(hidden) {
+      wordHidden = hidden;
+      if (hidden) {
+        wordDisplayEl.classList.add("hidden");
+        toggleHideBtn.textContent = "👁️ Show word";
+      } else {
+        wordDisplayEl.classList.remove("hidden");
+        toggleHideBtn.textContent = "🙈 Hide word";
+      }
+    }
+
+    function moveToNextWord() {
+      if (!words.length) {
+        alert("Please add some words first.");
+        return;
+      }
+
+      // advance, wrap around if needed
+      currentIndex = (currentIndex + 1) % words.length;
+      const w = words[currentIndex];
+
+      wordDisplayEl.textContent = w;
+      lastSpokenWord = w;
+      answerInputEl.value = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      setWordHidden(true);
+      updateStatusText();
+      answerInputEl.focus();
+    }
+
+    function speakWord(word) {
+      if (!("speechSynthesis" in window)) {
+        alert("Sorry, your browser cannot speak the word out loud.");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-GB";
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function checkAnswer() {
+      if (currentIndex < 0 || !words.length) {
+        return;
+      }
+      const correct = words[currentIndex];
+      const userAnswer = normaliseWord(answerInputEl.value);
+
+      if (!userAnswer) {
+        feedbackEl.textContent = "Type your answer first.";
+        feedbackEl.className = "feedback err";
+        return;
+      }
+
+      totalAnswers++;
+
+      if (userAnswer === correct) {
+        feedbackEl.textContent = "Brilliant, Danica! That is correct. ⭐";
+        feedbackEl.className = "feedback ok";
+        score += 10;
+        correctAnswers++;
+        stars++;
+      } else {
+        feedbackEl.textContent = `Nice try! The correct spelling is "${correct}".`;
+        feedbackEl.className = "feedback err";
+        score = Math.max(0, score - 2);
+      }
+
+      updateStatusText();
+    }
+
+    function useSampleWords() {
+      const sample = ["said", "like", "come", "here", "there", "they", "some", "what"];
+      wordListEl.value = sample.join("\n");
+      loadWordsFromTextarea();
+      currentIndex = -1;
+      updateStatusText();
+    }
+
+    // --- EVENT LISTENERS ---
+
+    sampleBtn.addEventListener("click", () => {
+      useSampleWords();
+    });
+
+    startBtn.addEventListener("click", () => {
+      loadWordsFromTextarea();
+      if (!words.length) {
+        alert("Please type at least one word first.");
+        return;
+      }
+
+      // reset scores
+      score = 0;
+      correctAnswers = 0;
+      totalAnswers = 0;
+      stars = 0;
+      currentIndex = -1;
+
+      moveToNextWord();
+    });
+
+    playWordBtn.addEventListener("click", () => {
+      if (currentIndex < 0) {
+        alert("Click 'Start practice' first.");
+        return;
+      }
+      speakWord(words[currentIndex]);
+    });
+
+    repeatBtn.addEventListener("click", () => {
+      if (!lastSpokenWord) {
+        if (currentIndex >= 0) {
+          lastSpokenWord = words[currentIndex];
+        } else {
+          return;
+        }
+      }
+      speakWord(lastSpokenWord);
+    });
+
+    toggleHideBtn.addEventListener("click", () => {
+      if (currentIndex < 0) return;
+      setWordHidden(!wordHidden);
+    });
+
+    checkBtn.addEventListener("click", () => {
+      checkAnswer();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      moveToNextWord();
+    });
+
+    answerInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkAnswer();
+      }
+    });
+
+    // Initial setup
+    updateStatusText();
+
+    // Detect text-to-speech support
+    if (!("speechSynthesis" in window)) {
+      ttsBadgeEl.textContent = "Voice not supported on this device";
+      ttsBadgeEl.style.opacity = "0.7";
+    }
+  </script>
+</body>
+</html>
